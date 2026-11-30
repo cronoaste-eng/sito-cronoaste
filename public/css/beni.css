@@ -90,9 +90,11 @@
 /* invito canali WhatsApp/Telegram (30 nov) */
 .ca-canali{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 16px;padding:12px 14px;border:1px dashed var(--ca-line);border-radius:14px;background:#f6f9fc;text-align:center}
 .ca-grid+.ca-canali{margin-top:14px}
-.ca-canali p{margin:0;color:var(--ca-mut);font-size:.92rem}
+.ca-canali p{margin:0;text-wrap:balance;color:var(--ca-mut);font-size:.92rem}
 .ca-canali div{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .ca-canali a{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--ca-line);border-radius:999px;background:#fff;color:var(--ca-brand);font-size:.9rem;font-weight:600;text-decoration:none}
 .ca-canali a:hover{border-color:var(--ca-acc)}
 .ca-canali-eroe{--ca-brand:#14325c;--ca-acc:#2f5f9e;--ca-line:#dde5ee;--ca-mut:#5a6b82;max-width:720px;margin:22px auto 0}
 @media(max-width:559px){.ca-canali{padding:10px 12px;gap:6px 10px}.ca-canali p{font-size:.86rem}.ca-canali-eroe{margin-top:14px}}
+.ca-canali p strong{color:var(--ca-brand)}
+@media(max-width:559px){.ca-canali p span{display:block}}
