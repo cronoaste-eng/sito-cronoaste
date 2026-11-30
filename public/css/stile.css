@@ -155,3 +155,5 @@ body:has(#cc) .wa-chat{display:none}
 
 /* telefono: testata piu' bassa per lasciare spazio ai contenuti */
 @media(max-width:979px){.testata .contenitore{height:70px}.marchio img{height:60px}.menu.aperto{top:70px}}
+
+.btn.chiaro{background:transparent;border-color:#fff;color:#fff}.btn.chiaro:hover{background:rgba(255,255,255,.12)}
