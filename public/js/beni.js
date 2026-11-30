@@ -106,6 +106,9 @@
   }
   [root,document.getElementById('ca-scad')].forEach(function(el){if(el){el.addEventListener('click',cuoreEvento,true);el.addEventListener('keydown',cuoreEvento,true)}});
   window.addEventListener('ca-pref',prefSincro);
+  // Invito leggero ai canali WhatsApp/Telegram: una riga tra le schede (dopo la 6a), solo tra i beni in vendita.
+  var CANALI='<div class="ca-canali"><p>Ricevi i nuovi beni appena escono, gratis sul telefono</p><div><a href="https://whatsapp.com/channel/0029Vb93CjY6WaKkaRJIit1C" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="#25D366" stroke-width="1.800" stroke-linejoin="round" d="M12 5.200a6.800 6.800 0 0 0-5.800 10.300L5.300 18.700l3.300-.9A6.800 6.800 0 1 0 12 5.200z"/><path fill="#25D366" d="M9.600 8.900c.2-.4.500-.3.700-.2l.9 1.800c0 .2-.3.600-.5.800.5 1 1.300 1.700 2.300 2.200.2-.2.600-.6.800-.6l1.800.9c.1.2.1.500-.2.900-.6.700-1.700.8-3 .1-1.500-.8-3.100-2.400-3.400-4-.1-.6.100-1.200.6-1.900z"/></svg>Canale WhatsApp</a><a href="https://t.me/cronoaste_vendita" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#229ED9" d="M21.800 3.300L2.300 10.900c-.9.400-.9 1 0 1.200l5 1.600 1.900 5.800c.2.600.4.700.9.400l2.600-2.100 5 3.700c.9.500 1.500.2 1.700-.9L23.300 4.700c.3-1.300-.5-1.800-1.500-1.400zM8.800 13.200l9.700-6.100c.4-.3.800-.1.500.2l-8.100 7.300-.3 3.500z"/></svg>Canale Telegram</a></div></div>';
+  function schede6(a){var h=a.map(card);if(st.tab==='attivi'&&h.length)h.splice(Math.min(6,h.length),0,CANALI);return h.join('')}
   function card(l,forza){return conCuore(card0(l,forza),l,forza)}
   function card0(l,forza){
     var old=!forza&&st.tab==='archivio';
@@ -173,7 +176,7 @@
   function disegnaHome(){
     if(!st.attivi){root.innerHTML=st.err.attivi?'<p class="ca-msg">Non riusciamo a mostrare i beni in questo momento. <a href="'+PIATTAFORMA+'" target="_blank" rel="noopener">Vedi i beni sulla piattaforma vendite</a>.</p>':'<p class="ca-msg">Caricamento dei beni\u2026</p>';return}
     var n=root.clientWidth<560?4:6;st.ord='nuovi';
-    root.innerHTML='<div class="ca-grid">'+filtrati().slice(0,n).map(card).join('')+'</div>';applicaLive();
+    root.innerHTML='<div class="ca-grid">'+filtrati().slice(0,n).map(card).join('')+'</div>'+CANALI;applicaLive();
   }
   function disegna(){
     disegnaScad();
@@ -189,7 +192,7 @@
     var cats=['Mobili','Immobili','Aziende','Crediti e valori'].filter(function(c){return ct[c]});if(st.cat!=='Tutte'&&cats.indexOf(st.cat)<0)st.cat='Tutte';
     var f=filtrati(),pp=per(),np=Math.max(1,Math.ceil(f.length/pp));if(st.n>=np)st.n=np-1;if(st.n<0)st.n=0;var mob=true,vis=mob?f.slice(0,(st.n+1)*pp):f.slice(st.n*pp,(st.n+1)*pp);
     var h=tabs+'<div class="ca-top"><div class="ca-tools"><input type="search" id="ca-q" placeholder="Cerca un bene…" aria-label="Cerca un bene" value="'+esc(st.q)+'"><select id="ca-ord" aria-label="Ordina per">'+OPZ[st.tab].map(function(o){return '<option value="'+o[0]+'"'+(o[0]===st.ord?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select><select id="ca-trib" aria-label="Filtra per tribunale">'+tribs.map(function(t){return '<option value="'+esc(t)+'"'+(t===st.trib?' selected':'')+'>'+(t==='Tutti'?'Tutti i tribunali':esc(t))+'</option>'}).join('')+'</select>'+(cats.length>1?'<select id="ca-cat" aria-label="Filtra per categoria"><option value="Tutte">Tutte le categorie</option>'+cats.map(function(c){return '<option value="'+esc(c)+'"'+(c===st.cat?' selected':'')+'>'+esc(c)+' ('+(cn[c]||0)+')</option>'}).join('')+'</select>':'')+'</div></div>';
-    h+='<div class="ca-grid">'+vis.map(card).join('')+'</div>';
+    h+='<div class="ca-grid">'+schede6(vis)+'</div>';
     if(!f.length)h+='<p class="ca-msg">Nessun bene corrisponde alla ricerca.</p>';
     if(mob){if(np>1&&st.n<np-1)h+='<nav class="ca-pag ca-more" aria-label="Altri beni"><button type="button" class="ca-pb ca-pbm" id="ca-more">Mostra altri beni</button><span class="ca-cnt" id="ca-cnt">'+vis.length+' di '+f.length+'</span></nav>';else if(np>1)h+='<p class="ca-msg ca-fine">Hai visto tutti i '+f.length+' beni.</p>'}
     else if(np>1)h+='<nav class="ca-pag" aria-label="Pagine"><button type="button" class="ca-pb" id="ca-prev" aria-label="Pagina precedente"'+(st.n===0?' disabled':'')+'>←<span class="ca-tx"> Precedente</span></button><label class="ca-go">Pagina <input type="number" id="ca-pg" min="1" max="'+np+'" value="'+(st.n+1)+'" inputmode="numeric" aria-label="Vai alla pagina"> di '+np+'</label><button type="button" class="ca-pb" id="ca-next" aria-label="Pagina successiva"'+(st.n>=np-1?' disabled':'')+'><span class="ca-tx">Successiva </span>→</button></nav>';
@@ -219,7 +222,7 @@
     var f=filtrati(),pp=per(),np=Math.max(1,Math.ceil(f.length/pp));if(st.n>=np)st.n=np-1;if(st.n<0)st.n=0;
     var g=root.querySelector('.ca-grid'),pgv=document.getElementById('ca-pg'),pv=document.getElementById('ca-prev'),nx=document.getElementById('ca-next');
     if(!g||!pgv||!pv||!nx){disegna();return}
-    g.innerHTML=f.slice(st.n*pp,(st.n+1)*pp).map(card).join('');applicaLive();
+    g.innerHTML=st.n===0?schede6(f.slice(0,pp)):f.slice(st.n*pp,(st.n+1)*pp).map(card).join('');applicaLive();
     pgv.value=st.n+1;pv.disabled=st.n===0;nx.disabled=st.n>=np-1;salva();
     var top=root.getBoundingClientRect().top;if(top<0)root.scrollIntoView({block:'start'});
   }
@@ -236,7 +239,7 @@
       var a=e.target;while(a&&a!==root&&!(a.classList&&a.classList.contains('ca-card')))a=a.parentNode;
       if(!a||a===root)return;
       if(typeof window.gtag!=='function')return;
-      var i=Array.prototype.indexOf.call(a.parentNode.children,a);
+      var i=Array.prototype.filter.call(a.parentNode.children,function(x){return x.classList.contains('ca-card')}).indexOf(a);
       window.gtag('event','clic_bene',{tribunale:a.getAttribute('data-tr')||'n.d.',procedura:a.getAttribute('data-pr')||'n.d.',sezione:st.tab==='archivio'?'archivio':'in_vendita',posizione:st.n*per()+i+1,transport_type:'beacon'});
     }catch(x){}
   });
