@@ -40,6 +40,25 @@ var f=document.getElementById('acc-form');
 if(f){
   var t0=f.querySelector('[name=t0]');t0.value=Date.now();
   var es=f.querySelector('.esito'),sb=f.querySelector('button[type=submit]');
+  // Suggerimento per gli errori di battitura nel dominio (30 nov: link mandati a aicloud.com e aicoud.com, mai arrivati)
+  var DOM=['gmail.com','icloud.com','me.com','mac.com','hotmail.com','hotmail.it','outlook.com','outlook.it','live.com','live.it','msn.com','yahoo.com','yahoo.it','ymail.com','libero.it','virgilio.it','alice.it','tim.it','tin.it','tiscali.it','fastwebnet.it','email.it','inwind.it','iol.it','gmx.com','gmx.it','mail.com','aruba.it','pec.it','legalmail.it','protonmail.com','proton.me','googlemail.com'];
+  function dist(a,b){var m=a.length,n=b.length,d=[],i,j;for(i=0;i<=m;i++){d[i]=[i]}for(j=1;j<=n;j++)d[0][j]=j;
+    for(i=1;i<=m;i++)for(j=1;j<=n;j++){d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+      if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}return d[m][n]}
+  function proposta(em){var k=em.lastIndexOf('@');if(k<1)return '';var u=em.slice(0,k),dm=em.slice(k+1).toLowerCase();
+    if(!dm||DOM.indexOf(dm)>=0)return '';var nome=dm.split('.')[0];
+    for(var q=0;q<DOM.length;q++)if(DOM[q].split('.')[0]===nome)return u+'@'+DOM[q]; // gmail.it -> gmail.com
+    var best='',bd=3;
+    for(var i=0;i<DOM.length;i++){var x=dist(dm,DOM[i]);if(x<bd){bd=x;best=DOM[i]}}
+    if(!best||bd>(dm.length<7?1:2))return '';return u+'@'+best}
+  var sg=document.createElement('p');sg.className='acc-sugg';sg.hidden=true;sg.setAttribute('role','status');
+  f.email.parentNode.insertAdjacentElement('afterend',sg);
+  function controllaEmail(){var em=f.email.value.trim(),p=proposta(em);if(!p){sg.hidden=true;sg.textContent='';return}
+    sg.textContent='Forse intendevi ';var b=document.createElement('button');b.type='button';b.textContent=p;
+    b.addEventListener('click',function(){f.email.value=p;sg.hidden=true;f.email.focus()});
+    sg.appendChild(b);sg.appendChild(document.createTextNode('?'));sg.hidden=false}
+  f.email.addEventListener('blur',controllaEmail);
+  f.email.addEventListener('input',function(){if(!sg.hidden)controllaEmail()});
   f.addEventListener('submit',function(e){e.preventDefault();
     var em=f.email.value.trim();
     if(!em){es.className='esito ko';es.textContent='Scrivi la tua email.';return}
