@@ -21,14 +21,18 @@ async function contaDaBrevo(env) {
   throw new Error('lista troppo lunga');
 }
 
-export async function onRequestGet({ request, env }) {
+export async function onRequestGet(ctx) {
+  try { return await gestisci(ctx); } catch (e) { return json({ ok: false, msg: 'errore interno', dbg: String(e && e.message || e).slice(0, 200) }, 502, NO); }
+}
+
+async function gestisci({ request, env }) {
   if (!env.CHIAVE_ISCRITTI || !(env.BREVO_API_KEY_2 || env.BREVO_API_KEY)) return json({ ok: false }, 503, NO);
   if (!uguali(request.headers.get('x-chiave-iscritti'), env.CHIAVE_ISCRITTI)) return json({ ok: false }, 401, NO);
   const cache = caches.default, chiaveCache = new Request('https://cache.interna/iscritti');
   const salvato = await cache.match(chiaveCache);
   if (salvato) return new Response(salvato.body, { status: 200, headers: Object.assign({ 'content-type': 'application/json; charset=utf-8' }, NO) });
   let n;
-  try { n = await contaDaBrevo(env); } catch (e) { return json({ ok: false, msg: 'Brevo non risponde' }, 502, NO); }
+  try { n = await contaDaBrevo(env); } catch (e) { return json({ ok: false, msg: 'Brevo non risponde', dbg: String(e && e.message || e).slice(0, 120) }, 502, NO); }
   if (!(n > 0)) return json({ ok: false, msg: 'conteggio non valido' }, 502, NO); // mai 0 inventato
   const corpo = JSON.stringify({ ok: true, aggiornato: new Date().toISOString().slice(0, 19) + 'Z', iscritti: n });
   await cache.put(chiaveCache, new Response(corpo, { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'max-age=3600' } }));
