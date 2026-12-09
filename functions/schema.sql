@@ -4,3 +4,4 @@ CREATE TABLE IF NOT EXISTS sessioni (hash TEXT PRIMARY KEY, utente_id INTEGER NO
 CREATE TABLE IF NOT EXISTS preferiti (utente_id INTEGER NOT NULL, bene_id TEXT NOT NULL, dati TEXT NOT NULL, aggiunto INTEGER NOT NULL, PRIMARY KEY (utente_id, bene_id));
 CREATE TABLE IF NOT EXISTS inviati (utente_id INTEGER NOT NULL, bene_id TEXT NOT NULL, soglia INTEGER NOT NULL, quando INTEGER NOT NULL, PRIMARY KEY (utente_id, bene_id, soglia));
 CREATE TABLE IF NOT EXISTS limiti (chiave TEXT NOT NULL, finestra INTEGER NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (chiave, finestra));
+CREATE TABLE IF NOT EXISTS numeri (chiave TEXT PRIMARY KEY, valore INTEGER NOT NULL, aggiornato INTEGER NOT NULL);
