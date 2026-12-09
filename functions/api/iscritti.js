@@ -7,7 +7,7 @@ const uguali = (a, b) => { a = String(a || ''); b = String(b || ''); if (a.lengt
 const NO = { 'cache-control': 'no-store', 'x-robots-tag': 'noindex' };
 
 async function contaDaBrevo(env) {
-  const chiave = env.BREVO_API_KEY_2 || env.BREVO_API_KEY;
+  const chiave = env.BREVO_CONTATTI_LETTURA; // chiave Brevo separata, con il solo permesso di leggere i contatti (BREVO_API_KEY_2 e' solo per le email)
   const lista = String(env.BREVO_LIST_ID || '3').replace(/\D/g, '') || '3';
   let n = 0;
   for (let off = 0, pag = 0; pag < 40; off += 500, pag++) {
@@ -26,7 +26,7 @@ export async function onRequestGet(ctx) {
 }
 
 async function gestisci({ request, env }) {
-  if (!env.CHIAVE_ISCRITTI || !(env.BREVO_API_KEY_2 || env.BREVO_API_KEY)) return json({ ok: false }, 503, NO);
+  if (!env.CHIAVE_ISCRITTI || !env.BREVO_CONTATTI_LETTURA) return json({ ok: false }, 503, NO);
   if (!uguali(request.headers.get('x-chiave-iscritti'), env.CHIAVE_ISCRITTI)) return json({ ok: false }, 401, NO);
   const cache = caches.default, chiaveCache = new Request('https://cache.interna/iscritti');
   const salvato = await cache.match(chiaveCache);
