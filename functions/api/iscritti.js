@@ -12,7 +12,7 @@ async function contaDaBrevo(env) {
   let n = 0;
   for (let off = 0, pag = 0; pag < 40; off += 500, pag++) {
     const r = await fetch('https://api.brevo.com/v3/contacts/lists/' + lista + '/contacts?limit=500&offset=' + off, { headers: { 'api-key': chiave, accept: 'application/json' } });
-    if (!r.ok) throw new Error('brevo ' + r.status);
+    if (!r.ok) throw new Error('brevo ' + r.status + ' ' + (await r.text()).slice(0, 160));
     const c = (await r.json()).contacts;
     if (!Array.isArray(c)) throw new Error('brevo risposta');
     n += c.filter(x => !x.emailBlacklisted).length;
@@ -22,7 +22,7 @@ async function contaDaBrevo(env) {
 }
 
 export async function onRequestGet(ctx) {
-  try { return await gestisci(ctx); } catch (e) { return json({ ok: false, msg: 'errore interno', dbg: String(e && e.message || e).slice(0, 200) }, 502, NO); }
+  try { return await gestisci(ctx); } catch (e) { return json({ ok: false, msg: 'errore interno', dbg: String(e && e.message || e).slice(0, 200) }, 503, NO); }
 }
 
 async function gestisci({ request, env }) {
@@ -32,8 +32,8 @@ async function gestisci({ request, env }) {
   const salvato = await cache.match(chiaveCache);
   if (salvato) return new Response(salvato.body, { status: 200, headers: Object.assign({ 'content-type': 'application/json; charset=utf-8' }, NO) });
   let n;
-  try { n = await contaDaBrevo(env); } catch (e) { return json({ ok: false, msg: 'Brevo non risponde', dbg: String(e && e.message || e).slice(0, 120) }, 502, NO); }
-  if (!(n > 0)) return json({ ok: false, msg: 'conteggio non valido' }, 502, NO); // mai 0 inventato
+  try { n = await contaDaBrevo(env); } catch (e) { return json({ ok: false, msg: 'Brevo non risponde', dbg: String(e && e.message || e).slice(0, 120) }, 503, NO); }
+  if (!(n > 0)) return json({ ok: false, msg: 'conteggio non valido' }, 503, NO); // mai 0 inventato
   const corpo = JSON.stringify({ ok: true, aggiornato: new Date().toISOString().slice(0, 19) + 'Z', iscritti: n });
   await cache.put(chiaveCache, new Response(corpo, { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'max-age=3600' } }));
   return new Response(corpo, { status: 200, headers: Object.assign({ 'content-type': 'application/json; charset=utf-8' }, NO) });
