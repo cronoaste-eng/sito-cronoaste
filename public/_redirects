@@ -2,3 +2,23 @@
 /services /servizi-professionisti/ 301
 /informazioni-utili-servizi-al-professionista /servizi-professionisti/ 301
 /legal-policy /condizioni-generali/ 301
+
+# Vecchio sito Aruba: indirizzi che Google trova ancora in errore (bozza 12 dic)
+/home / 301
+/en/home / 301
+/assistenza-utenti /assistenza/ 301
+/vendite-private /assistenza/ 301
+/informazioni-utili-gestore-vendita-telematica /come-partecipare/ 301
+/informazioni-utili/gestore-vendita-telematica /come-partecipare/ 301
+/informazioni-utili/servizi-al-professionista /servizi-professionisti/ 301
+/informazioni-utili-index /video-tutorial/ 301
+/bollettino-nuovo /bollettino/ 301
+/termini-per-prodotti /condizioni-generali/ 301
+/articolo /beni-in-vendita/ 301
+/articolo/* /beni-in-vendita/ 301
+/shop/* /beni-in-vendita/ 301
+/store /beni-in-vendita/ 301
+/store/* /beni-in-vendita/ 301
+/immobili-pag2/* /beni-in-vendita/ 301
+/mobili/* /beni-in-vendita/ 301
+/aziende1/* /beni-in-vendita/ 301
