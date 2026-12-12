@@ -50,7 +50,8 @@ function mostra(){
   if(!r.length){sug.innerHTML='<p class="niente">Nessun bene trovato.</p>';sug.hidden=false;return}
   sug.innerHTML='<ul>'+r.slice(0,5).map(function(l){
     var u=ok(l.url,'cronoaste.fallcoaste.it')||'https://cronoaste.fallcoaste.it',im=ok(l.foto,'d3h8bn4njg0vla.cloudfront.net'),p=l.prezzo_minimo!=null?l.prezzo_minimo:l.prezzo;
-    return '<li><a href="'+esc(u)+'" target="_blank" rel="noopener">'+(im?'<img src="'+esc(im)+'" alt="" loading="lazy">':'')+'<span><b>'+esc(l.titolo||'Bene')+'</b><small>'+esc([l.tribunale?'Trib. '+l.tribunale:'',euro(p)].filter(Boolean).join(' · '))+'</small></span></a></li>'}).join('')+'</ul>'
+    var qui=/^\d{5,10}$/.test(l.id)&&l.stato==='attiva';  // vendita aperta: la sua pagina sul sito
+    return '<li><a href="'+(qui?'/beni/'+l.id+'"':esc(u)+'" target="_blank" rel="noopener"')+'>'+(im?'<img src="'+esc(im)+'" alt="" loading="lazy">':'')+'<span><b>'+esc(l.titolo||'Bene')+'</b><small>'+esc([l.tribunale?'Trib. '+l.tribunale:'',euro(p)].filter(Boolean).join(' · '))+'</small></span></a></li>'}).join('')+'</ul>'
     +'<a class="tutti" href="/beni-in-vendita/" data-tutti="1">Vedi tutti i risultati ('+r.length+')</a>';
   sug.hidden=false;
 }
