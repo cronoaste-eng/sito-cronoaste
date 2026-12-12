@@ -157,3 +157,8 @@ body:has(#cc) .wa-chat{display:none}
 @media(max-width:979px){.testata .contenitore{height:70px}.marchio img{height:60px}.menu.aperto{top:70px}}
 
 .btn.chiaro{background:transparent;border-color:#fff;color:#fff}.btn.chiaro:hover{background:rgba(255,255,255,.12)}
+/* Telefono (12 dic): campi a 16px, altrimenti l'iPhone ingrandisce la pagina quando si tocca. */
+@media(max-width:899px){input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px!important}}
+/* Icone della barra: area da toccare piu' grande, senza cambiare l'aspetto. */
+.barra a,.barra-pref{position:relative}
+.barra a::after,.barra-pref::after,.barra-cerca button::after{content:"";position:absolute;inset:-12px -7px}

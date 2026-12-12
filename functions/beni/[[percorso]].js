@@ -84,6 +84,8 @@ function pagina(s, stato) {
     corpo: s.chiusa ? chiusa(s) : corpo(s), pie: PIE
   });
   const foto = !s.chiusa && sicuro((s.foto || [])[0], CDN);
+  // Apre subito il collegamento alle foto: sul telefono la prima compare prima.
+  html = html.replace('<link rel="stylesheet"', () => '<link rel="preconnect" href="' + CDN.slice(0, -1) + '"><link rel="stylesheet"');
   if (foto) html = html.replace(/<meta property="og:image" content="[^"]*">/, () => `<meta property="og:image" content="${E(foto)}">`)
     .replace(/<meta property="og:image:(width|height)" content="\d+">/g, '');
   // Le regole di sicurezza di _headers non valgono per le funzioni: si ripetono qui.
