@@ -17,3 +17,21 @@ for f in sorted((S/'pagine').glob('*.html')):
 urls=['/' if f.stem=='index' else '/%s/'%f.stem for f in sorted((S/'pagine').glob('*.html')) if f.stem not in('404','accedi','account')]
 (P/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join('<url><loc>https://cronoaste.cloud%s</loc></url>\n'%u for u in urls)+'</urlset>\n')
 print('ok sitemap',len(urls))
+
+# Pagine dei beni (/beni/...): modello, testata, pie' e regole di sicurezza dentro la Function.
+import json
+def versiona(h):
+    def v(m):
+        f=P/m.group(2)[1:]
+        return '%s?v=%s"'%(m.group(1),hashlib.md5(f.read_bytes()).hexdigest()[:8]) if f.exists() else m.group(0)
+    return re.sub(r'((?:href|src)="(/(?:css|js)/[^"?]+))"',v,h)
+intest,dentro={},False
+for riga in (P/'_headers').read_text().splitlines():  # le Function non leggono _headers
+    if not riga.startswith(' '):dentro=riga.strip()=='/*'
+    elif dentro and ':' in riga and not riga.strip().startswith('!'):
+        k,v=riga.strip().split(':',1);intest[k]=v.strip()
+cost={'MODELLO':versiona(mod),'TESTATA':versiona(testata),'PIE':versiona(pie),'INTESTAZIONI':intest,
+      'VERSIONI':{e:hashlib.md5((P/e/('bene.'+e)).read_bytes()).hexdigest()[:8] for e in('css','js')}}
+(R/'functions/_bene').mkdir(exist_ok=True)
+(R/'functions/_bene/modello.js').write_text('// Creato da build.py: non modificare a mano.\n'+''.join('export const %s = %s;\n'%(k,json.dumps(v)) for k,v in cost.items()))
+print('ok modello beni')
