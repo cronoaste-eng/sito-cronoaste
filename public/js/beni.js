@@ -178,6 +178,17 @@
     var n=root.clientWidth<560?4:6;st.ord='nuovi';
     root.innerHTML='<div class="ca-grid">'+filtrati().slice(0,n).map(card).join('')+'</div>'+CANALI;applicaLive();
   }
+  // Mentre si scrive, il campo di ricerca NON va ricreato: su iPhone la tastiera dei numeri tornerebbe alle lettere.
+  function aggiornaSenzaCampo(h){
+    var t=document.createElement('div');t.innerHTML=h;
+    var top=root.querySelector('.ca-top'),menu=top.querySelector('.ca-tools'),campo=document.getElementById('ca-q');
+    Array.prototype.slice.call(menu.children).forEach(function(c){if(c!==campo)menu.removeChild(c)});
+    Array.prototype.slice.call(t.querySelector('.ca-tools').children).forEach(function(c){if(c.id!=='ca-q')menu.appendChild(c)});
+    while(top.previousSibling)root.removeChild(top.previousSibling);
+    while(top.nextSibling)root.removeChild(top.nextSibling);
+    var dopo=false;
+    Array.prototype.slice.call(t.childNodes).forEach(function(c){if(c.classList&&c.classList.contains('ca-top')){dopo=true;return}root.insertBefore(c,dopo?null:top)});
+  }
   function disegna(){
     disegnaScad();
     if(HOME){disegnaHome();return}
@@ -196,9 +207,11 @@
     if(!f.length)h+='<p class="ca-msg">Nessun bene corrisponde alla ricerca.</p>';
     if(mob){if(np>1&&st.n<np-1)h+='<nav class="ca-pag ca-more" aria-label="Altri beni"><button type="button" class="ca-pb ca-pbm" id="ca-more">Mostra altri beni</button><span class="ca-cnt" id="ca-cnt">'+vis.length+' di '+f.length+'</span></nav>';else if(np>1)h+='<p class="ca-msg ca-fine">Hai visto tutti i '+f.length+' beni.</p>'}
     else if(np>1)h+='<nav class="ca-pag" aria-label="Pagine"><button type="button" class="ca-pb" id="ca-prev" aria-label="Pagina precedente"'+(st.n===0?' disabled':'')+'>←<span class="ca-tx"> Precedente</span></button><label class="ca-go">Pagina <input type="number" id="ca-pg" min="1" max="'+np+'" value="'+(st.n+1)+'" inputmode="numeric" aria-label="Vai alla pagina"> di '+np+'</label><button type="button" class="ca-pb" id="ca-next" aria-label="Pagina successiva"'+(st.n>=np-1?' disabled':'')+'><span class="ca-tx">Successiva </span>→</button></nav>';
-    root.innerHTML=h;legaTab();salva();applicaLive();
+    var scritto=document.getElementById('ca-q');
+    if(scritto&&document.activeElement===scritto)aggiornaSenzaCampo(h);else root.innerHTML=h;
+    legaTab();salva();applicaLive();
     var q=document.getElementById('ca-q');
-    q.addEventListener('input',function(e){if(e.target.value===st.q)return;st.q=e.target.value;st.n=0;var pos=e.target.selectionStart;disegna();var n=document.getElementById('ca-q');n.focus();n.setSelectionRange(pos,pos)});
+    if(q!==scritto||!q.dataset.legato){q.dataset.legato='1';q.addEventListener('input',function(e){if(e.target.value===st.q)return;st.q=e.target.value;st.n=0;disegna()})}
     var ce=document.getElementById('ca-cat');if(ce)ce.addEventListener('change',function(e){if(e.target.value===st.cat)return;st.cat=e.target.value;st.n=0;disegna()});
     document.getElementById('ca-trib').addEventListener('change',function(e){if(e.target.value===st.trib)return;st.trib=e.target.value;st.n=0;disegna()});
     document.getElementById('ca-ord').addEventListener('change',function(e){if(e.target.value===st.ord)return;st.ord=e.target.value;st.n=0;disegna()});
