@@ -38,10 +38,10 @@ function corpo(s) {
   const piattaforma = sicuro(s.url, PIATTAFORMA) || PIATTAFORMA;
   const foto = (s.foto || []).filter(f => sicuro(f, CDN));
   const galleria = foto.map((f, i) => `<img src="${E(f)}" alt="${E(s.titolo)} - foto ${i + 1}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}>`).join('');
-  const dati = [['Tribunale', s.tribunale], ['Tipo di procedura', rito(s.rito)], ['Numero procedura', s.procedura], ['Lotto', lotto(s.lotto)],
-    ['Visita entro', s.sopralluogo], ['Prezzo base', s.prezzo_base ? euro(s.prezzo_base) : ''], ['Rilancio minimo', s.rilancio],
-    ['Vendita', s.tipo]]
-    .filter(d => d[1]).map(d => `<div><dt>${E(d[0])}</dt><dd>${E(d[1])}</dd></div>`).join('');
+  const righe = l => l.filter(d => d[1]).map(d => `<div><dt>${E(d[0])}</dt><dd>${E(d[1])}</dd></div>`).join('');
+  const procedura = righe([['Tribunale', s.tribunale], ['Tipo di procedura', rito(s.rito)], ['Numero procedura', s.procedura], ['Lotto', lotto(s.lotto)]]);
+  const dati = righe([['Visita entro', s.sopralluogo], ['Prezzo base', s.prezzo_base ? euro(s.prezzo_base) : ''], ['Rilancio minimo', s.rilancio],
+    ['Vendita', s.tipo]]);
   const docs = (s.documenti || []).filter(d => sicuro(d[1], CDN)).map(d =>
     `<li><a href="${E(d[1])}" target="_blank" rel="noopener nofollow"><span class="pdf" aria-hidden="true">PDF</span><span><b>${E(d[0])}</b><small>${E(d[2])}</small></span><i aria-hidden="true">Apri</i></a></li>`).join('');
   const testo = String(s.testo || '').split('\n').map(x => x.trim()).filter(Boolean).map(x => `<p>${E(x)}</p>`).join('');
@@ -66,6 +66,7 @@ function corpo(s) {
 <div class="azioni-bene"><button type="button" class="btn vuoto" id="condividi">Condividi</button><a class="btn vuoto" href="${E(condividi)}" target="_blank" rel="noopener">WhatsApp</a></div></div>
 </div>
 ${docs ? `<section><h2>Documenti</h2><ul class="documenti">${docs}</ul></section>` : ''}
+<section><h2>Dati della procedura</h2><dl class="dati">${procedura}</dl></section>
 <section><h2>Dati della vendita</h2><dl class="dati">${dati}</dl></section>
 ${testo ? `<section><h2>Descrizione</h2><div class="testo" id="testo">${testo}</div>
 <button type="button" class="tutto" id="tutto" aria-controls="testo" aria-expanded="false" hidden>Leggi tutto</button>
