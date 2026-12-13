@@ -21,22 +21,35 @@ async function leggi(context, nome) {
   return r.ok ? r.json().catch(() => null) : null;
 }
 
+// Tipo di procedura in breve, partendo dalla dicitura della piattaforma.
+function rito(t) {
+  const x = String(t || '');
+  const noti = [[/liquidazione giudiziale/i, 'Liquidazione giudiziale'], [/controllata/i, 'Liquidazione controllata'],
+    [/coatta/i, 'Liquidazione coatta amministrativa'], [/fallimento/i, 'Fallimento'], [/penale/i, 'Procedimento penale'],
+    [/immobiliar/i, 'Esecuzione immobiliare'], [/mobiliar/i, 'Esecuzione mobiliare'], [/volontaria/i, 'Volontaria giurisdizione'],
+    [/concorsual/i, 'Procedura concorsuale']];
+  const trovato = noti.find(n => n[0].test(x));
+  return trovato ? trovato[1] : x;
+}
+const lotto = l => { const x = String(l || '').replace(/^lotto\s+/i, ''); return x.charAt(0).toUpperCase() + x.slice(1); };
+
 function corpo(s) {
   const url = SITO + s.via;
   const piattaforma = sicuro(s.url, PIATTAFORMA) || PIATTAFORMA;
   const foto = (s.foto || []).filter(f => sicuro(f, CDN));
   const galleria = foto.map((f, i) => `<img src="${E(f)}" alt="${E(s.titolo)} - foto ${i + 1}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}>`).join('');
-  const dati = [['Visita entro', s.sopralluogo], ['Prezzo base', s.prezzo_base ? euro(s.prezzo_base) : ''], ['Rilancio minimo', s.rilancio],
-    ['Procedura', s.procedura + ' - ' + s.lotto], ['Vendita', s.tipo]]
+  const dati = [['Tribunale', s.tribunale], ['Tipo di procedura', rito(s.rito)], ['Numero procedura', s.procedura], ['Lotto', lotto(s.lotto)],
+    ['Visita entro', s.sopralluogo], ['Prezzo base', s.prezzo_base ? euro(s.prezzo_base) : ''], ['Rilancio minimo', s.rilancio],
+    ['Vendita', s.tipo]]
     .filter(d => d[1]).map(d => `<div><dt>${E(d[0])}</dt><dd>${E(d[1])}</dd></div>`).join('');
   const docs = (s.documenti || []).filter(d => sicuro(d[1], CDN)).map(d =>
     `<li><a href="${E(d[1])}" target="_blank" rel="noopener nofollow"><span class="pdf" aria-hidden="true">PDF</span><span><b>${E(d[0])}</b><small>${E(d[2])}</small></span><i aria-hidden="true">Apri</i></a></li>`).join('');
   const testo = String(s.testo || '').split('\n').map(x => x.trim()).filter(Boolean).map(x => `<p>${E(x)}</p>`).join('');
   const simili = (s.simili || []).map(x =>
-    `<li><a href="${E(x.via)}">${sicuro(x.foto, CDN) ? `<img src="${E(x.foto)}" alt="" loading="lazy">` : '<span class="vuota"></span>'}<span><b>${E(x.titolo)}</b><strong>${euro(x.prezzo)}</strong><small>Trib. ${E(x.tribunale)} · scade il ${E(String(x.scade).slice(0, 5))}</small></span></a></li>`).join('');
+    `<li><a href="${E(x.via)}">${sicuro(x.foto, CDN) ? `<img src="${E(x.foto)}" alt="" loading="lazy">` : '<span class="vuota"></span>'}<span><b>${E(x.titolo)}</b><strong>${euro(x.prezzo)}</strong><small>${x.tribunale ? `Trib. ${E(x.tribunale)} · ` : ''}scade il ${E(String(x.scade).slice(0, 5))}</small></span></a></li>`).join('');
   const condividi = 'https://wa.me/?text=' + encodeURIComponent(s.titolo + ' ' + url);
   return `<div class="contenitore bene">
-<nav class="briciole" aria-label="Percorso"><a href="/beni-in-vendita/">Beni in vendita</a> &rsaquo; <span>Tribunale di ${E(s.tribunale)}</span></nav>
+<nav class="briciole" aria-label="Percorso"><a href="/beni-in-vendita/">Beni in vendita</a> ${s.tribunale ? `&rsaquo; <span>Tribunale di ${E(s.tribunale)}</span>` : ''}</nav>
 <h1>${E(s.titolo)}</h1>
 <div class="foto" id="foto">
 <div class="galleria" tabindex="0" aria-label="Foto del bene">${galleria}</div>
@@ -67,7 +80,7 @@ ${simili ? `<section><h2>Vendite simili</h2><ul class="simili">${simili}</ul></s
 
 // Vendita non piu' aperta: niente foto, testo o documenti, solo dove andare.
 const chiusa = s => `<div class="contenitore bene">
-<nav class="briciole" aria-label="Percorso"><a href="/beni-in-vendita/">Beni in vendita</a> &rsaquo; <span>Tribunale di ${E(s.tribunale)}</span></nav>
+<nav class="briciole" aria-label="Percorso"><a href="/beni-in-vendita/">Beni in vendita</a> ${s.tribunale ? `&rsaquo; <span>Tribunale di ${E(s.tribunale)}</span>` : ''}</nav>
 <h1>Questa vendita non è più aperta</h1>
 <p>Il bene che cercavi non riceve più offerte.</p>
 <section><div class="azioni-bene"><a class="btn pieno" href="/beni-in-vendita/">Vedi i beni in vendita</a></div></section>
@@ -75,8 +88,8 @@ const chiusa = s => `<div class="contenitore bene">
 
 function pagina(s, stato) {
   const testata = TESTATA.replace(/\{\{a_(\w+)\}\}/g, (m, k) => (k === 'beni' ? ' aria-current="page"' : ''));
-  const titolo = s.chiusa ? 'Vendita non più aperta - Crono Aste' : `${s.titolo_breve} - Asta Trib. ${s.tribunale}`;
-  const descr = s.chiusa ? 'Questa vendita non è più aperta.' : `${s.prezzo_nome} ${euro(s.prezzo)}, offerte entro ${s.scade}. Tribunale di ${s.tribunale}. Foto, documenti e dati della vendita.`;
+  const titolo = s.chiusa ? 'Vendita non più aperta - Crono Aste' : `${s.titolo_breve} - Asta${s.tribunale ? ' Trib. ' + s.tribunale : ''}`;
+  const descr = s.chiusa ? 'Questa vendita non è più aperta.' : `${s.prezzo_nome} ${euro(s.prezzo)}, offerte entro ${s.scade}.${s.tribunale ? ` Tribunale di ${s.tribunale}.` : ''} Foto, documenti e dati della vendita.`;
   let html = riempi(MODELLO, {
     titolo: E(titolo), descrizione: E(descr), url: E(SITO + s.via), testata,
     css: `<link rel="stylesheet" href="/css/bene.css?v=${VERSIONI.css}">`,
