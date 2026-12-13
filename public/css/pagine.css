@@ -122,3 +122,8 @@
 .avviso>strong{display:block;font-size:15px}.avviso p{margin:4px 0 10px;font-size:15px}
 .avviso .cont .btn{margin:0}
 .guida .passi .fasi{margin-top:0}
+
+/* Vendite private: scelte affiancate */
+.due-box{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.due-box>div{background:#fff;border:1px solid var(--bordo);border-radius:10px;padding:10px;font-size:14px;line-height:1.4;color:var(--grigio);overflow-wrap:anywhere}
+.due-box strong{display:block;color:var(--blu);font-size:16px;margin-bottom:2px}
