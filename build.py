@@ -32,6 +32,7 @@ for riga in (P/'_headers').read_text().splitlines():  # le Function non leggono 
         k,v=riga.strip().split(':',1);intest[k]=v.strip()
 cost={'MODELLO':versiona(mod),'TESTATA':versiona(testata),'PIE':versiona(pie),'INTESTAZIONI':intest,
       'VERSIONI':{e:hashlib.md5((P/e/('bene.'+e)).read_bytes()).hexdigest()[:8] for e in('css','js')}}
+cost['VERSIONI'].update({n:hashlib.md5((P/'css'/(n+'.css')).read_bytes()).hexdigest()[:8] for n in('beni','elenco')})
 (R/'functions/_bene').mkdir(exist_ok=True)
 (R/'functions/_bene/modello.js').write_text('// Creato da build.py: non modificare a mano.\n'+''.join('export const %s = %s;\n'%(k,json.dumps(v)) for k,v in cost.items()))
 print('ok modello beni')

@@ -33,6 +33,8 @@ function rito(t) {
 }
 const lotto = l => { const x = String(l || '').replace(/^lotto\s+/i, ''); return x.charAt(0).toUpperCase() + x.slice(1); };
 
+const slugTrib = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
 function corpo(s) {
   const url = SITO + s.via;
   const piattaforma = sicuro(s.url, PIATTAFORMA) || PIATTAFORMA;
@@ -49,7 +51,7 @@ function corpo(s) {
     `<li><a href="${E(x.via)}">${sicuro(x.foto, CDN) ? `<img src="${E(x.foto)}" alt="" loading="lazy">` : '<span class="vuota"></span>'}<span><b>${E(x.titolo)}</b><strong>${euro(x.prezzo)}</strong><small>${x.tribunale ? `Trib. ${E(x.tribunale)} · ` : ''}scade il ${E(String(x.scade).slice(0, 5))}</small></span></a></li>`).join('');
   const condividi = 'https://wa.me/?text=' + encodeURIComponent(s.titolo + ' ' + url);
   return `<div class="contenitore bene">
-<nav class="briciole" aria-label="Percorso"><a href="/beni-in-vendita/">Beni in vendita</a> ${s.tribunale ? `&rsaquo; <span>Tribunale di ${E(s.tribunale)}</span>` : ''}</nav>
+<nav class="briciole" aria-label="Percorso"><a href="/beni-in-vendita/">Beni in vendita</a> ${s.tribunale ? `&rsaquo; <a href="/aste/tribunale-di-${slugTrib(s.tribunale)}/">Tribunale di ${E(s.tribunale)}</a>` : ''}</nav>
 <h1>${E(s.titolo)}</h1>
 <div class="foto" id="foto">
 <div class="galleria" tabindex="0" aria-label="Foto del bene">${galleria}</div>

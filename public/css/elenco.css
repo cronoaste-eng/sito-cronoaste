@@ -1,0 +1,13 @@
+/* BOZZA: pagine per tribunale e categoria */
+.elenco{padding-top:18px;padding-bottom:8px}
+.elenco .briciole{font-size:13px;color:var(--grigio);margin-bottom:12px}
+.elenco h1{font-size:25px;text-align:left}
+.elenco .intro{color:var(--grigio);margin:0 0 18px}
+.elenco #ca-beni{min-height:0;padding-bottom:0}
+.elenco .pillole{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.elenco .pillole a{display:inline-block;padding:9px 16px;border:1.5px solid var(--bordo);border-radius:999px;font-size:14px;font-weight:600;text-decoration:none;color:var(--blu)}
+.elenco .pillole small{color:var(--grigio);font-weight:600;margin-left:4px}
+.elenco .riquadro{margin-bottom:24px}
+.elenco .riquadro .btn{margin:5px 4px}
+.elenco.sfoglia{padding-top:8px;padding-bottom:12px}
+.elenco.sfoglia h2{font-size:19px}
