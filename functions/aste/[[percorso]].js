@@ -41,9 +41,12 @@ export async function pagineVive(context) {
   return gruppi(aperti(await leggi(context, 'lotti.json'))).filter(g => g.beni.length >= MINIMO).map(g => ({ via: '/aste/' + g.slug + '/' }));
 }
 
+// Questi hanno sempre la loro pagina (sono i pulsanti fissi di Beni in vendita), anche senza beni aperti.
+const FISSI = ['Catania', 'Siracusa', 'Paola', 'Cosenza', 'Catanzaro'];
+
 // Gruppi disponibili con i beni ancora aperti.
 function gruppi(lotti) {
-  const trib = [...new Set(lotti.map(l => l.tribunale).filter(Boolean))].map(t => ({
+  const trib = [...new Set(FISSI.concat(lotti.map(l => l.tribunale).filter(Boolean)))].map(t => ({
     slug: 'tribunale-di-' + slug(t), nome: 'Tribunale di ' + t, breve: t, tipo: 'trib',
     h1: 'Aste del Tribunale di ' + t, beni: lotti.filter(l => l.tribunale === t) }));
   const cat = CATEGORIE.map(c => ({ slug: c.slug, nome: c.nome, breve: c.nome, tipo: 'cat', frase: c.frase,
@@ -63,7 +66,9 @@ const scheda = (l, via) => {
 function corpo(g, tutti, vie) {
   const n = g.beni.length;
   const quanti = n === 1 ? '1 bene' : n + ' beni';
-  const intro = g.tipo === 'trib'
+  const intro = !n
+    ? 'In questo momento non ci sono beni con il termine per partecipare ancora aperto. Guarda le altre aste qui sotto o tutti i <a href="/beni-in-vendita/">beni in vendita</a>.'
+    : g.tipo === 'trib'
     ? `${quanti} in vendita nelle procedure del Tribunale di ${E(g.breve)}. Prima le vendite in scadenza.`
     : `${quanti} in vendita: ${E(g.frase)}. Prima le vendite in scadenza.`;
   const altri = tipo => tutti.filter(x => x.tipo === tipo && x.slug !== g.slug && x.beni.length >= MINIMO)
@@ -75,7 +80,7 @@ function corpo(g, tutti, vie) {
 <nav class="briciole" aria-label="Percorso"><a href="/beni-in-vendita/">Beni in vendita</a> &rsaquo; <span>${E(g.nome)}</span></nav>
 <h1>${E(g.h1)}</h1>
 <p class="intro">${intro}</p>
-<div id="ca-beni"><div class="ca-grid">${lista}</div></div>
+${n ? `<div id="ca-beni"><div class="ca-grid">${lista}</div></div>` : ''}
 <section class="scorri"><h2>Per tribunale</h2><p class="pillole">${altri('trib')}</p>
 <h2>Per categoria</h2><p class="pillole">${altri('cat')}</p></section>
 <section class="riquadro centro"><h2>Prima volta a un’asta?</h2><p>Per i beni gestiti da noi l’assistenza è gratuita.</p>
@@ -95,14 +100,14 @@ export async function onRequestGet(context) {
   const lotti = aperti(dati);
   const tutti = gruppi(lotti);
   const g = tutti.find(x => x.slug === parti[0]);
-  if (!g || !g.beni.length) return nonTrovata();
+  if (!g) return nonTrovata();
   if (!qui.pathname.endsWith('/')) return Response.redirect(new URL(qui.pathname + '/' + qui.search, qui).href, 301);
   const vie = {};
   for (const v of indice) { const m = /-(\d{5,10})\/$/.exec(v.via); if (m && /^\/beni\/[a-z0-9-]+\/$/.test(v.via)) vie[m[1]] = v.via; }
 
   const url = SITO + '/aste/' + g.slug + '/';
   const titolo = `${g.h1} - Crono Aste`;
-  const descr = `${g.beni.length} beni in vendita all’asta${g.tipo === 'trib' ? ' del Tribunale di ' + g.breve : ': ' + g.frase}. Foto, prezzi e scadenze delle offerte.`;
+  const descr = `${g.beni.length || 'Nessun'} ${g.beni.length ? 'beni' : 'bene'} in vendita all’asta${g.tipo === 'trib' ? ' del Tribunale di ' + g.breve : ': ' + g.frase}. Foto, prezzi e scadenze delle offerte.`;
   const valori = {
     titolo: E(titolo), descrizione: E(descr), url: E(url),
     testata: TESTATA.replace(/\{\{a_(\w+)\}\}/g, (m, k) => (k === 'beni' ? ' aria-current="page"' : '')),
@@ -113,5 +118,6 @@ export async function onRequestGet(context) {
   const h = new Headers(INTESTAZIONI);
   h.set('Content-Type', 'text/html; charset=utf-8');
   h.set('Cache-Control', 'public, max-age=600');
+  if (!g.beni.length) h.set('X-Robots-Tag', 'noindex'); // pagina vuota: non va su Google finche' non tornano beni
   return new Response(html, { headers: h });
 }
