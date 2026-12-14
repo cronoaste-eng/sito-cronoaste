@@ -6,9 +6,17 @@
 #ca-arch{max-width:none}
 .bl-box h2{font-size:18px;text-align:center}
 .bl-box p{font-size:13px;line-height:1.5;color:var(--grigio);margin:6px 8px 0}
-.bl-box iframe{display:block;width:100%;max-width:100%;border:0;height:730px}
-@media(min-width:480px){.bl-box iframe{height:680px}}
-@media(min-width:760px){.bl-box{padding:22px}.bl-box iframe{height:600px}}
+.bl-form{max-width:520px;margin:10px auto 0;padding:0 8px;text-align:left}
+.bl-form label{display:block;font-size:13px;font-weight:700;color:var(--blu)}
+.bl-form input[type=email]{display:block;width:100%;margin-top:4px;padding:11px 14px;font:400 16px 'Open Sans',sans-serif;border:1px solid var(--bordo);border-radius:999px;background:#fff;color:var(--testo)}
+.bl-form label.bl-cons{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-weight:400;color:var(--grigio);line-height:1.45}
+.bl-cons input{width:18px;height:18px;flex:none;margin-top:1px}
+.bl-form .btn{display:block;width:100%;margin-top:12px;font-family:inherit}
+.bl-trappola{position:absolute;left:-9999px}
+.bl-box p.bl-esito{margin:8px 0 0;font-weight:600;color:var(--blu)}
+.bl-box p.bl-esito:empty{display:none}
+.bl-box p.bl-esito.ko{color:#b3261e}
+@media(min-width:760px){.bl-box{padding:22px}}
 #ca-arch{color:#14325c}
 #ca-arch a{color:inherit;text-decoration:none}
 #ca-arch button{font-family:inherit;cursor:pointer}
